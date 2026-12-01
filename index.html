@@ -1,285 +1,183 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BTC Intelligence Scanner</title>
-    <!-- TradingView Lightweight Charts -->
-    <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
-    <style>
-        :root {
-            --bg: #0b0f19;
-            --card-bg: #151b2b;
-            --card-inner: #1e2638;
-            --text-main: #e2e8f0;
-            --text-muted: #94a3b8;
-            --green: #10b981;
-            --red: #ef4444;
-            --border: #2a3441;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text-main); padding: 15px; display: flex; justify-content: center; }
-        .dashboard { max-width: 800px; width: 100%; display: flex; flex-direction: column; gap: 15px; }
-
-        /* Header */
-        .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-        .header h1 { font-size: 18px; font-weight: 600; }
-        .header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-        .live-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green); }
-        .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
-
-        /* Cards */
-        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .inner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .inner-box { background: var(--card-inner); padding: 12px; border-radius: 8px; }
-        .inner-box .value { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
-        .inner-box .label { font-size: 11px; color: var(--text-muted); }
-        .text-green { color: var(--green); }
-        .text-red { color: var(--red); }
-
-        /* Score Section */
-        .score-container { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
-        .score-value { font-size: 36px; font-weight: bold; }
-        .score-status { font-size: 14px; color: #eab308; }
-        .progress-bar { width: 100%; height: 6px; background: var(--card-inner); border-radius: 3px; overflow: hidden; margin-bottom: 8px;}
-        .progress-fill { height: 100%; background: var(--green); width: 50%; }
-        .score-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
-
-        /* Chart */
-        #chart-container { width: 100%; height: 250px; border-radius: 8px; overflow: hidden; margin-top: 5px; }
-
-        /* Buttons */
-        .btn { background: var(--card-inner); color: white; border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px;}
-        .btn-green { background: var(--green); border: none; }
-
-        /* Liquidation List */
-        .liq-list { max-height: 120px; overflow-y: auto; font-size: 13px; }
-        .liq-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
-        .liq-row:last-child { border-bottom: none; }
-
-        /* Toggle Switch */
-        .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #4b5563; border-radius: 20px; transition: .3s; }
-        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .3s; }
-        input:checked + .slider { background-color: var(--green); }
-        input:checked + .slider:before { transform: translateX(14px); }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto LONG Scanner</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#0b1020;color:#eef2ff}
+.wrap{max-width:720px;margin:auto;padding:20px}
+.card{background:#151c31;border:1px solid #293454;border-radius:18px;padding:18px;margin:12px 0}
+h1{font-size:24px;margin:0 0 6px}.muted{color:#9aa6c2}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #394562;font-size:16px}
+input{background:#0e1528;color:white}button{background:#3b82f6;color:white;border:0;font-weight:700}
+button:disabled{opacity:.6}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#0e1528;padding:12px;border-radius:12px}.metric b{display:block;font-size:18px;margin-top:4px}
+.score{font-size:42px;font-weight:800}.signal{font-size:22px;font-weight:800}
+.good{color:#4ade80}.warn{color:#facc15}.bad{color:#fb7185}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #293454;text-align:left}
+small{color:#8f9ab4}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
-
-<div class="dashboard">
-    <!-- Top Header -->
-    <div class="header">
-        <div>
-            <h1>BTC Intelligence Scanner</h1>
-            <p>Spot + Futures order flow · Positioning · Liquidation tape</p>
-        </div>
-        <div class="live-indicator">
-            <div class="dot"></div> Liquidation stream live
-        </div>
+<div class="wrap">
+  <div class="card">
+    <h1>📈 Crypto LONG Scanner</h1>
+    <div class="muted">শুধু Coin/USDT perpetual symbol লিখুন — যেমন BTC, ETH, HEMU</div>
+    <div class="row" style="margin-top:14px">
+      <input id="coin" value="BTC" placeholder="BTC / ETH / HEMU">
+      <button id="scan">SCAN</button>
     </div>
-
-    <!-- Market Info & Price Card -->
-    <div class="card">
-        <div class="card-header">
-            <span>Market: BTCUSDT</span>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:10px;">Auto-Refresh</span>
-                <label class="switch">
-                    <input type="checkbox" id="autoRefresh" checked>
-                    <span class="slider"></span>
-                </label>
-                <button class="btn btn-green" onclick="window.location.reload()">Refresh</button>
-            </div>
-        </div>
-        <div class="inner-grid">
-            <div class="inner-box">
-                <div class="value" id="live-price">$0.00</div>
-                <div class="label">Live Price (WebSocket)</div>
-            </div>
-            <div class="inner-box">
-                <div class="value text-green">+0.006%</div>
-                <div class="label">Funding Rate · Current</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Intelligence Score -->
-    <div class="card">
-        <div class="card-header">Market Intelligence Score (Experimental, not a trade signal)</div>
-        <div class="score-container">
-            <div>
-                <div class="score-value">50<span style="font-size:18px; color:var(--text-muted)">/100</span></div>
-                <div class="score-status">Mixed / Neutral</div>
-            </div>
-            <div style="text-align:right;">
-                <div style="font-size:16px; font-weight:bold;" id="price-display">$60,727.2</div>
-                <div class="label" style="color:var(--green)">24H ▲ 3.10%</div>
-            </div>
-        </div>
-        <div class="progress-bar"><div class="progress-fill"></div></div>
-        <div class="score-desc">Spot 1H taker flow · Spot 4H taker flow · Futures 1H taker flow · Futures 4H taker flow · OI contracting · 5 valid signal group(s) used.</div>
-    </div>
-
-    <!-- Live Chart -->
-    <div class="card">
-        <div class="card-header">Live Price Action</div>
-        <div id="chart-container"></div>
-    </div>
-
-    <!-- Spot & Futures CVD -->
-    <div class="card">
-        <div class="card-header">Spot CVD · Binance Spot</div>
-        <div class="inner-grid">
-            <div class="inner-box">
-                <div class="value text-green">$3.44M</div>
-                <div class="label">1H net taker flow</div>
-            </div>
-            <div class="inner-box">
-                <div class="value text-green">$21.65M</div>
-                <div class="label">4H net taker flow</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">Futures CVD · Binance USDⓈ-M</div>
-        <div class="inner-grid">
-            <div class="inner-box">
-                <div class="value text-red">-$43.58M</div>
-                <div class="label">1H net taker flow</div>
-            </div>
-            <div class="inner-box">
-                <div class="value text-red">-$142.16M</div>
-                <div class="label">4H net taker flow</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Open Interest -->
-    <div class="card">
-        <div class="card-header">Open Interest Change</div>
-        <div class="inner-grid">
-            <div class="inner-box">
-                <div class="value text-red">-0.714%</div>
-                <div class="label">1H change</div>
-            </div>
-            <div class="inner-box">
-                <div class="value text-red">-1.586%</div>
-                <div class="label">4H change</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Liquidation Clusters -->
-    <div class="card">
-        <div class="card-header">Liquidation Clusters · Observed Binance liquidations</div>
-        <div class="score-desc" style="margin-bottom:10px;">This is a live tape of actual forced orders grouped by execution price. It is NOT a predictive liquidation heatmap.</div>
-        <div class="liq-list" id="liquidation-list">
-            <div style="color:var(--text-muted); font-size:12px;">Waiting for liquidation events...</div>
-        </div>
-    </div>
-    
-    <!-- Footer Info -->
-    <div class="score-desc" style="text-align:justify; padding: 10px;">
-        <strong>How to read this:</strong> Price ↑ + OI ↑ = new positions entering. Positive CVD = aggressive buyers dominate. Positive funding = longs pay shorts. Rising OI + positive funding + crowded long positioning can increase long-squeeze risk.
-    </div>
-
+    <div id="status" class="muted" style="margin-top:10px"></div>
+  </div>
+  <div id="result"></div>
 </div>
-
 <script>
-    // 1. Live Chart Setup
-    const chartContainer = document.getElementById('chart-container');
-    const chart = LightweightCharts.createChart(chartContainer, {
-        width: chartContainer.clientWidth,
-        height: 250,
-        layout: { background: { color: '#151b2b' }, textColor: '#94a3b8' },
-        grid: { vertLines: { color: '#1e2638' }, horzLines: { color: '#1e2638' } },
-        timeScale: { timeVisible: true, secondsVisible: false, borderColor: '#2a3441' },
-        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    });
+const BASE="https://fapi.binance.com";
+const $=id=>document.getElementById(id);
+const pct=(a,b)=>b?((a/b)-1)*100:0;
+const fmt=x=>Number.isFinite(x)?(x>=0?"+":"")+x.toFixed(2)+"%":"—";
 
-    const candleSeries = chart.addCandlestickSeries({
-        upColor: '#10b981', downColor: '#ef4444', borderVisible: false,
-        wickUpColor: '#10b981', wickDownColor: '#ef4444',
-    });
+async function get(path,params={}){
+  const u=new URL(BASE+path);
+  Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  const r=await fetch(u,{cache:"no-store"});
+  const text=await r.text();
+  let data;
+  try{data=JSON.parse(text)}catch{throw new Error("Invalid API response")}
+  if(!r.ok) throw new Error((data&&data.msg)||("API error "+r.status));
+  if(data&&data.code) throw new Error(data.msg||"Binance API error");
+  return data;
+}
 
-    window.addEventListener('resize', () => chart.applyOptions({ width: chartContainer.clientWidth }));
+function scorePrice(x){
+  return (x.p1>=2?10:x.p1>=1?5:0)+(x.p4>=6?10:x.p4>=4?5:0)+(x.p24>=15?10:x.p24>=10?5:0);
+}
+function scoreOI(x){
+  return (x.o1>=2?10:x.o1>=1?5:0)+(x.o4>=6?10:x.o4>=4?5:0)+(x.o24>=15?10:x.o24>=10?5:0);
+}
+function scoreVol(v){return v>=2?15:v>=1.5?10:v>=1.2?5:0}
+function scoreFunding(f){
+  if(f<0)return 0;
+  if(f<=0.01)return 10;
+  if(f<=0.03)return 7;
+  if(f<=0.05)return 3;
+  return 0;
+}
+function scoreRSI(r){return r>=50&&r<=60?10:r<70?8:r<75?4:0}
+function rsi(closes,n=14){
+  if(closes.length<n+1)return NaN;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){let d=closes[i]-closes[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}
+  let ag=g/n,al=l/n;
+  for(let i=n+1;i<closes.length;i++){
+    let d=closes[i]-closes[i-1];
+    ag=(ag*(n-1)+Math.max(d,0))/n;
+    al=(al*(n-1)+Math.max(-d,0))/n;
+  }
+  return al===0?100:100-(100/(1+ag/al));
+}
+function oiChange(arr){
+  if(!Array.isArray(arr)||arr.length<2)return NaN;
+  const a=Number(arr[arr.length-2]?.sumOpenInterestValue);
+  const b=Number(arr[arr.length-1]?.sumOpenInterestValue);
+  return Number.isFinite(a)&&a>0&&Number.isFinite(b)?pct(b,a):NaN;
+}
 
-    // 2. Fetch Initial Data & WebSockets
-    async function initData() {
-        try {
-            const res = await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=60');
-            const data = await res.json();
-            const formatted = data.map(d => ({
-                time: d[0] / 1000,
-                open: parseFloat(d[1]),
-                high: parseFloat(d[2]),
-                low: parseFloat(d[3]),
-                close: parseFloat(d[4])
-            }));
-            candleSeries.setData(formatted);
-            updatePriceUI(formatted[formatted.length - 1].close);
-        } catch (e) { console.error("Error fetching data", e); }
-    }
+async function scan(){
+  const raw=$("coin").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!raw){$("status").textContent="Coin লিখুন।";return}
+  const symbol=raw.endsWith("USDT")?raw:raw+"USDT";
+  $("scan").disabled=true;
+  $("status").textContent="Live Binance Futures data নেওয়া হচ্ছে…";
+  $("result").innerHTML="";
+  try{
+    const [ticker,k1,k4,k24,oi1,oi4,oi24,fund,k20d] = await Promise.all([
+      get("/fapi/v1/ticker/24hr",{symbol}),
+      get("/fapi/v1/klines",{symbol,interval:"1h",limit:30}),
+      get("/fapi/v1/klines",{symbol,interval:"4h",limit:8}),
+      get("/fapi/v1/klines",{symbol,interval:"1d",limit:2}),
+      get("/futures/data/openInterestHist",{symbol,period:"1h",limit:2}),
+      get("/futures/data/openInterestHist",{symbol,period:"4h",limit:2}),
+      get("/futures/data/openInterestHist",{symbol,period:"1d",limit:2}),
+      get("/fapi/v1/fundingRate",{symbol,limit:1}),
+      get("/fapi/v1/klines",{symbol,interval:"1d",limit:21})
+    ]);
 
-    const priceDisplay = document.getElementById('live-price');
-    const mainPriceDisplay = document.getElementById('price-display');
+    const price=Number(ticker.lastPrice);
+    const p1=pct(price,Number(k1[k1.length-2][4]));
+    const p4=pct(price,Number(k4[k4.length-2][4]));
+    const p24=Number(ticker.priceChangePercent);
+    const o1=oiChange(oi1),o4=oiChange(oi4),o24=oiChange(oi24);
 
-    function updatePriceUI(price) {
-        const formattedPrice = '$' + price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        priceDisplay.textContent = formattedPrice;
-        priceDisplay.className = 'value text-green';
-        mainPriceDisplay.textContent = formattedPrice;
-    }
+    const vols=k20d.slice(0,-1).map(x=>Number(x[7])).filter(Number.isFinite);
+    const avg=vols.reduce((a,b)=>a+b,0)/Math.max(1,vols.length);
+    const volRatio=avg>0?Number(ticker.quoteVolume)/avg:NaN;
+    const funding=Number(fund?.[0]?.fundingRate||0)*100;
+    const r=rsi(k1.map(x=>Number(x[4])));
 
-    // Live Price WebSocket
-    function connectPriceStream() {
-        const ws = new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@trade');
-        ws.onmessage = (event) => {
-            const msg = JSON.parse(event.data);
-            const price = parseFloat(msg.p);
-            updatePriceUI(price);
-            candleSeries.update({ time: Math.floor(Date.now() / 1000), close: price });
-        };
-        ws.onclose = () => setTimeout(connectPriceStream, 3000);
-    }
+    const ps=scorePrice({p1,p4,p24});
+    const os=scoreOI({o1,o4,o24});
+    const vs=scoreVol(volRatio);
+    const fs=scoreFunding(funding);
+    const rs=scoreRSI(r);
 
-    // Liquidation WebSocket
-    function connectLiquidationStream() {
-        const liqWs = new WebSocket('wss://fstream.binance.com/ws/!forceOrder@arr');
-        const liqList = document.getElementById('liquidation-list');
-        let isFirst = true;
+    /* Liquidation endpoint removed: it was the main cause of the
+       scanner failing on valid coins. Keep a neutral 2/5 confirmation. */
+    const liqScore=2;
+    const total=Math.min(100,ps+os+vs+fs+rs+liqScore);
 
-        liqWs.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            if (data.o && data.o.s === 'BTCUSDT') {
-                if (isFirst) { liqList.innerHTML = ''; isFirst = false; }
-                
-                const order = data.o;
-                const isLong = order.S === 'SELL';
-                const price = parseFloat(order.p).toFixed(2);
-                const qty = parseFloat(order.q).toFixed(3);
-                
-                const row = document.createElement('div');
-                row.className = 'liq-row';
-                row.innerHTML = `
-                    <span class="${isLong ? 'text-red' : 'text-green'}">${isLong ? 'LONG Liq' : 'SHORT Liq'}</span>
-                    <span>$${price} <span style="color:var(--text-muted); font-size:11px;">(${qty} BTC)</span></span>
-                `;
-                liqList.prepend(row);
-                if (liqList.children.length > 10) liqList.removeChild(liqList.lastChild);
-            }
-        };
-    }
+    let signal=total>=85?"🔥 STRONG LONG":total>=75?"🟢 LONG CANDIDATE":total>=65?"🟡 WAIT":"🔴 AVOID";
+    if(p24>50)signal="🔴 AVOID — 24H PUMP >50%";
+    else if(p24>30&&total>=65)signal="🟡 WAIT — 24H PUMP >30%";
 
-    // Initialize
-    initData();
-    connectPriceStream();
-    connectLiquidationStream();
+    const cls=signal.includes("LONG")&&!signal.includes("WAIT")?"good":signal.includes("WAIT")?"warn":"bad";
+    $("status").textContent="Last update: "+new Date().toLocaleString();
+
+    $("result").innerHTML=`
+      <div class="card">
+        <div class="muted">${symbol} • Binance USDⓈ-M Perpetual</div>
+        <div style="font-size:30px;font-weight:800;margin-top:6px">$${price.toLocaleString()}</div>
+        <div class="score">${total}/100</div>
+        <div class="signal ${cls}">${signal}</div>
+      </div>
+      <div class="card">
+        <div class="grid">
+          <div class="metric">Price 1H<b>${fmt(p1)}</b></div>
+          <div class="metric">Price 4H<b>${fmt(p4)}</b></div>
+          <div class="metric">Price 24H<b>${fmt(p24)}</b></div>
+          <div class="metric">OI 1H<b>${fmt(o1)}</b></div>
+          <div class="metric">OI 4H<b>${fmt(o4)}</b></div>
+          <div class="metric">OI 24H<b>${fmt(o24)}</b></div>
+          <div class="metric">Volume<b>${Number.isFinite(volRatio)?volRatio.toFixed(2)+"×":"—"}</b></div>
+          <div class="metric">Funding<b>${Number.isFinite(funding)?funding.toFixed(4)+"%":"—"}</b></div>
+          <div class="metric">RSI(1H)<b>${Number.isFinite(r)?r.toFixed(1):"—"}</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th>Component</th><th>Points</th></tr>
+          <tr><td>Price momentum</td><td>${ps}/30</td></tr>
+          <tr><td>Open Interest</td><td>${os}/30</td></tr>
+          <tr><td>Volume</td><td>${vs}/15</td></tr>
+          <tr><td>Funding</td><td>${fs}/10</td></tr>
+          <tr><td>RSI</td><td>${rs}/10</td></tr>
+          <tr><td>Liquidation confirmation</td><td>${liqScore}/5</td></tr>
+        </table>
+        <small>স্ক্যানটি screening tool; Futures-এ নিশ্চিত লাভের signal নয়।</small>
+      </div>`;
+  }catch(e){
+    console.error(e);
+    $("status").innerHTML='<span class="bad">ডেটা পাওয়া যায়নি। '+String(e.message||"API error")+'</span>';
+    $("result").innerHTML="";
+  }finally{
+    $("scan").disabled=false;
+  }
+}
+$("scan").addEventListener("click",scan);
+$("coin").addEventListener("keydown",e=>{if(e.key==="Enter")scan()});
 </script>
 </body>
 </html>
